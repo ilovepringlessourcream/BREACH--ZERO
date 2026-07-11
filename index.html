@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101315" />
+    <title>BREACH//ZERO — Tactical FPS</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game"></canvas>
+      <div id="cinematic-bars" aria-hidden="true"><i></i><i></i></div>
+      <div id="damage-vignette"></div>
+      <div id="flash"></div>
+
+      <section id="loading" class="screen active">
+        <div class="loading-mark"><span>B</span><i></i></div>
+        <p>BUILDING OPERATION</p>
+        <div class="load-track"><i id="load-progress"></i></div>
+        <small id="load-label">INITIALIZING RENDERER</small>
+      </section>
+
+      <section id="landing" class="screen">
+        <div class="landing-grain"></div>
+        <header class="brand"><span class="brand-chip">BZ</span><b>BREACH<span>//</span>ZERO</b></header>
+        <div class="operation-tag">OPERATION 01 <i></i> ARROYO</div>
+        <div class="landing-copy">
+          <p class="eyebrow">5V5 TACTICAL SIMULATION</p>
+          <h1>EVERY ANGLE<br/><em>HAS A COST.</em></h1>
+          <p class="deck">Push through a sun-baked industrial district. Plant the charge. Hold the line. First squad to five rounds takes the operation.</p>
+          <div class="team-picker">
+            <button class="deploy primary" data-team="attackers">
+              <span class="team-icon attack">▲</span>
+              <span><small>JOIN</small><b>VANGUARD</b><em>Plant the charge</em></span>
+              <i>→</i>
+            </button>
+            <button class="deploy" data-team="defenders">
+              <span class="team-icon defend">◆</span>
+              <span><small>JOIN</small><b>SENTINEL</b><em>Secure both sites</em></span>
+              <i>→</i>
+            </button>
+          </div>
+        </div>
+        <aside class="map-card">
+          <span class="map-index">MAP / 01</span>
+          <div class="map-outline" aria-hidden="true">
+            <i class="lane l1"></i><i class="lane l2"></i><i class="lane l3"></i>
+            <b class="site-dot a">A</b><b class="site-dot b">B</b>
+          </div>
+          <b>DISTRITO ARROYO</b><small>CASABLANCA · 14:32 LOCAL</small>
+          <div class="weather"><span>☀</span><b>31°</b><small>DRY / CLEAR</small></div>
+        </aside>
+        <footer class="landing-footer"><span>ORIGINAL TACTICAL FPS PROTOTYPE</span><span>CC0 ASSETS · KENNEY</span><span>THREE.JS / WEBGL</span></footer>
+      </section>
+
+      <main id="hud" class="hidden">
+        <div id="top-hud">
+          <div class="team-score vanguard"><small>VANGUARD</small><b id="attack-score">0</b><span id="attack-pips"></span></div>
+          <div class="round-center"><span id="phase-label">FREEZE TIME</span><b id="round-timer">0:05</b><small id="round-label">ROUND 1 / FIRST TO 5</small></div>
+          <div class="team-score sentinel"><span id="defend-pips"></span><b id="defend-score">0</b><small>SENTINEL</small></div>
+        </div>
+        <aside id="minimap-wrap">
+          <div class="minimap-title"><span>DISTRITO ARROYO</span><b id="location-label">T SPAWN</b></div>
+          <canvas id="minimap" width="360" height="360"></canvas>
+          <div class="minimap-key"><span><i class="me"></i>YOU</span><span><i class="ally"></i>SQUAD</span></div>
+        </aside>
+        <div id="kill-feed"></div>
+        <div id="event-banner"><small>ROUND STATUS</small><b></b><span></span></div>
+        <div id="radio"><i>◖</i><span><small>TEAM RADIO</small><b>Move out.</b></span></div>
+        <div id="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+        <div id="hitmarker" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div id="interact"><b></b><div><i></i></div><small></small></div>
+        <div id="bomb-indicator"><span>⌁</span><div><small>OBJECTIVE</small><b id="bomb-status">CHARGE CARRIED</b></div></div>
+        <div id="bottom-hud">
+          <div class="vitals">
+            <div><span>+</span><b id="health">100</b><small>HEALTH</small></div><i></i>
+            <div><span>⬡</span><b id="armor">100</b><small>ARMOR</small></div>
+          </div>
+          <div class="inventory">
+            <div data-slot="1"><small>1</small><span class="rifle-icon">⌁</span><b>AR-4</b></div>
+            <div data-slot="2"><small>2</small><span>⌐</span><b>P9</b></div>
+            <div data-slot="3"><small>3</small><span>╱</span><b>KNIFE</b></div>
+            <div data-slot="4"><small>4</small><span>●</span><b>SMOKE</b></div>
+          </div>
+          <div class="ammo">
+            <small id="weapon-mode">AUTO</small><b id="ammo-mag">30</b><i>/</i><span id="ammo-reserve">90</span>
+            <em id="weapon-name">AR-4 VANGUARD</em>
+          </div>
+        </div>
+        <div id="money">$<b>3,600</b></div><div id="fps"></div>
+      </main>
+
+      <section id="freeze-card"><small>ROUND <span id="freeze-round">1</span></small><b id="freeze-title">PREPARE TO DEPLOY</b><span id="freeze-sub">VANGUARD · ATTACK</span></section>
+
+      <section id="buy-menu" class="modal hidden">
+        <div class="modal-panel buy-panel">
+          <header><span><small>LOADOUT</small><b>REQUISITION</b></span><strong id="buy-money">$3,600</strong><button data-close="buy">×</button></header>
+          <p>Available during freeze time. Purchased weapons persist until death.</p>
+          <div class="buy-grid">
+            <button data-buy="rifle"><small>RIFLE</small><b>AR-4 VANGUARD</b><span>Reliable automatic rifle</span><strong>$2,700</strong><i class="gun-silhouette rifle"></i></button>
+            <button data-buy="heavy"><small>RIFLE</small><b>MK-17 SENTINEL</b><span>High damage, slower cycle</span><strong>$3,100</strong><i class="gun-silhouette heavy"></i></button>
+            <button data-buy="armor"><small>GEAR</small><b>KEVLAR + HELMET</b><span>Full ballistic protection</span><strong>$1,000</strong><i class="armor-shape">⬡</i></button>
+            <button data-buy="grenade"><small>UTILITY</small><b>SMOKE CANISTER</b><span>Blocks sight lines for 12s</span><strong>$300</strong><i class="grenade-shape">●</i></button>
+          </div>
+          <footer><span><kbd>B</kbd> CLOSE</span><span>BUY TIME <b id="buy-time">0:05</b></span></footer>
+        </div>
+      </section>
+
+      <section id="scoreboard" class="modal hidden">
+        <div class="modal-panel score-panel">
+          <header><span><small>COMPETITIVE · ARROYO</small><b>MATCH SCOREBOARD</b></span><strong id="scoreboard-score">0 — 0</strong></header>
+          <div id="score-rows"></div>
+          <footer><span>FIRST TO 5 ROUNDS</span><span>LATENCY <b>LOCAL</b></span></footer>
+        </div>
+      </section>
+
+      <section id="pause" class="screen modal hidden">
+        <div class="pause-panel">
+          <header class="brand"><span class="brand-chip">BZ</span><b>BREACH<span>//</span>ZERO</b></header>
+          <small>SIMULATION PAUSED</small><h2>OPERATION MENU</h2>
+          <button id="resume">RESUME OPERATION <i>→</i></button>
+          <div class="setting"><span>MOUSE SENSITIVITY</span><input id="sensitivity" type="range" min="0.2" max="1.8" value="0.75" step="0.05"><b id="sensitivity-value">0.75</b></div>
+          <div class="setting"><span>FIELD OF VIEW</span><input id="fov" type="range" min="70" max="105" value="88" step="1"><b id="fov-value">88</b></div>
+          <div class="setting"><span>MASTER VOLUME</span><input id="volume" type="range" min="0" max="1" value="0.65" step="0.05"><b id="volume-value">65%</b></div>
+          <div class="controls-mini"><span><kbd>WASD</kbd> MOVE</span><span><kbd>SHIFT</kbd> WALK</span><span><kbd>CTRL</kbd> CROUCH</span><span><kbd>E</kbd> INTERACT</span><span><kbd>B</kbd> BUY</span></div>
+          <button id="return-menu" class="quiet">RETURN TO TEAM SELECT</button>
+        </div>
+      </section>
+
+      <div id="controls-toast"><b>CONTROLS</b><span><kbd>WASD</kbd> MOVE</span><span><kbd>MOUSE</kbd> AIM / FIRE</span><span><kbd>R</kbd> RELOAD</span><span><kbd>E</kbd> OBJECTIVE</span><span><kbd>TAB</kbd> SCORE</span></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
